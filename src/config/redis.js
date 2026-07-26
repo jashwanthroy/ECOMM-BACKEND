@@ -1,16 +1,13 @@
-const { createClient } = require("redis")
+const IORedis = require("ioredis");
 
-const redisClient = createClient({
-    url: process.env.REDIS_URL
-})
+const redis = new IORedis(process.env.REDIS_URL);
 
-redisClient.on("error",(err)=>{
-    console.log("redis error: ",err)
+redis.on("connect", () => {
+    console.log("Redis Connected");
 });
 
-(async () =>{
-    await redisClient.connect()
-    console.log("Redis Connected");
-})()
+redis.on("error", (err) => {
+    console.error(err);
+});
 
-module.exports = redisClient
+module.exports = redis;
