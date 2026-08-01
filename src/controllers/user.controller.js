@@ -52,7 +52,7 @@ exports.loginUser = asyncHandler(async(req,res,next)=>{
         },
         process.env.JWT_SECRET,
         {
-            expiresIn: "5m"
+            expiresIn: "10m"
         }
     )
     const cookieOptions = {

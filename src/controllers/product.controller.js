@@ -34,9 +34,8 @@ exports.getProducts = asyncHandler(async (req,res,next)=>{
     await redisClient.set(
       cacheKey,
       JSON.stringify(prod),
-      {
-        EX: 300
-      }
+      "EX",
+      300
     )
     return res.status(200).json({
       prod

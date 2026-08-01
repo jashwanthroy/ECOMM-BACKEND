@@ -4,7 +4,7 @@ const Cart = require("../models/cart.model");
 const Product = require("../models/product.model");
 const Order = require("../models/order.model");
 const Transaction = require("../models/transaction.model");
-
+const orderService = require("../services/order.service")
 const orderQueue = require("../queues/orderQueue");
 
 exports.placeOrder = asyncHandler(async (req, res) => {
