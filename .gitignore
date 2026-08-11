@@ -1,6 +1,10 @@
-package.json
-node_modules
+node_modules/
 .env
 .env.*
-.env.local
+!.env.example
 dist/
+coverage/
+*.log
+.vscode/
+.idea/
+.DS_Store

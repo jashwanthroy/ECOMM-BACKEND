@@ -1,13 +1,48 @@
-const express = require("express")
-const mongoose = require("mongoose")
-const app = require("./app")
+const config = require("./src/config/env");
+require("./src/config/validateEnv");
 
-const connectionstring = process.env.CONNECTION_STRING
-mongoose.connect(connectionstring).then(()=>{
-    console.log("Connected to MongoDB");
-    app.listen(3020,()=>{
-        console.log("Server Running on port 3020")
-    })
-}).catch((err)=>{
-    console.error("Database Connection Failed:",err.message)
-})
+const connectDB = require("./src/config/db");
+
+const app = require("./app");
+
+const redis = require("./src/config/redis");
+
+(async () => {
+    await connectDB();
+
+    const server = app.listen(config.PORT, () => {
+        console.log(
+            `Server running on port ${config.PORT}`
+        );
+    });
+
+    let isShuttingDown = false;
+
+    const shutdown = async () => {
+        if(isShuttingDown){
+            return;
+        }
+        isShuttingDown = true;
+        console.log("Gracefully shutting down...");
+
+        server.close(async () => {
+            try{
+                await redis.quit();
+    
+                const mongoose = require("mongoose");
+                await mongoose.connection.close();
+    
+                console.log("Shutdown complete.");
+    
+                process.exit(0);
+            }catch(err){
+                console.error("Shutdown failed:",err);
+                process.exit(1);
+            }
+        });
+    };
+
+    process.on("SIGINT", shutdown);
+
+    process.on("SIGTERM", shutdown);
+})();
